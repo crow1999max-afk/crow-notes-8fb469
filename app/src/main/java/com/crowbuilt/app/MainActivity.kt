@@ -42,7 +42,7 @@ class MainActivity : Activity() {
             setPadding(20, 14, 20, 22)
             background = CrowDesign.card() }
         root.addView(bottomBar)
-        setContentView(CrowNav.wrap(this, root))
+        setContentView(root)
         seedIfFirstRun()
         render()
     }
