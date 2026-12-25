@@ -42,8 +42,7 @@ object CrowDesign {
                 "com.google.android.gms.fonts",
                 "com.google.android.gms",
                 "name=Cairo&weight=400&italic=0",
-                androidx.core.R.array
-                    .com_google_android_gms_fonts_certs)
+                R.array.com_google_android_gms_fonts_certs)
             FontsContractCompat.requestFont(context, request,
                 object : FontsContractCompat.FontRequestCallback() {
                     override fun onTypefaceRetrieved(
@@ -189,37 +188,23 @@ object CrowDesign {
         setColor(surface); cornerRadius = radius
         setStroke(2, Color.rgb(70, 38, 48))
     }
-    fun primary(): GradientDrawable = GradientDrawable(
-        GradientDrawable.Orientation.LEFT_RIGHT,
-        intArrayOf(accent, Color.rgb(150, 10, 45))).apply {
-        cornerRadius = radius }
-    fun ghost(): GradientDrawable = GradientDrawable().apply {
-        setColor(surfaceHigh); cornerRadius = radius
-        setStroke(2, Color.rgb(90, 48, 62)) }
+    fun primary(): GradientDrawable = GradientDrawable().apply {
+        setColor(accent); cornerRadius = radius
+    }
+    fun chip(active: Boolean): GradientDrawable = GradientDrawable().apply {
+        setColor(if (active) accent else surfaceHigh)
+        cornerRadius = radius * 0.6f
+    }
     fun input(): GradientDrawable = GradientDrawable().apply {
-        setColor(Color.rgb(20, 10, 14)); cornerRadius = 14f
-        setStroke(2, Color.rgb(90, 48, 62)) }
-    fun hero(): GradientDrawable = GradientDrawable(
-        GradientDrawable.Orientation.TL_BR,
-        intArrayOf(Color.rgb(94, 10, 28), accent,
-            Color.rgb(212, 175, 55))).apply { cornerRadius = 28f }
-    fun chip(active: Boolean): GradientDrawable =
-        GradientDrawable().apply {
-            setColor(if (active) accent else surfaceHigh)
-            cornerRadius = 999f
-            setStroke(2, if (active) gold
-                else Color.rgb(90, 48, 62)) }
-    fun art(seed: Int): GradientDrawable {
-        val palettes = arrayOf(
-            intArrayOf(Color.rgb(94,10,28), accent),
-            intArrayOf(Color.rgb(20,40,80), Color.rgb(40,140,220)),
-            intArrayOf(Color.rgb(60,30,110), Color.rgb(160,90,255)),
-            intArrayOf(Color.rgb(10,80,60), Color.rgb(40,200,150)),
-            intArrayOf(Color.rgb(120,70,10), gold),
-            intArrayOf(Color.rgb(90,20,70), Color.rgb(255,90,170)))
-        val pair = palettes[Math.abs(seed) % palettes.size]
-        return GradientDrawable(
-            GradientDrawable.Orientation.TL_BR, pair).apply {
-            cornerRadius = radius } }
-    fun rtl(view: View) { view.layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        setColor(surfaceHigh); cornerRadius = radius
+        setStroke(1, Color.rgb(70, 38, 48))
+    }
+    fun hero(): GradientDrawable = GradientDrawable().apply {
+        orientation = GradientDrawable.Orientation.TOP_BOTTOM
+        colors = intArrayOf(surfaceHigh, surface)
+        cornerRadius = radius
+    }
+    fun rtl(view: View) {
+        view.layoutDirection = View.LAYOUT_DIRECTION_RTL
+    }
 }
