@@ -195,14 +195,14 @@ object CrowDesign {
         setColor(surfaceHigh); cornerRadius = radius
         setStroke(1, Color.rgb(70, 38, 48))
     }
-    fun hero(): GradientDrawable = GradientDrawable().apply {
-        orientation = GradientDrawable.Orientation.TOP_BOTTOM
-        colors = intArrayOf(Color.rgb(42, 24, 32), bg)
-        cornerRadius = radius
-    }
     fun chip(active: Boolean): GradientDrawable = GradientDrawable().apply {
         setColor(if (active) accent else surfaceHigh)
         cornerRadius = 40f
+    }
+    fun hero(): GradientDrawable = GradientDrawable().apply {
+        orientation = GradientDrawable.Orientation.TOP_BOTTOM
+        colors = intArrayOf(surfaceHigh, surface)
+        cornerRadius = radius
     }
     fun rtl(view: View) {
         view.layoutDirection = View.LAYOUT_DIRECTION_RTL
