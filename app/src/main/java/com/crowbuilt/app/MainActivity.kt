@@ -18,7 +18,7 @@ class MainActivity : Activity() {
     private lateinit var content: LinearLayout
     private lateinit var bottomBar: LinearLayout
     private val screens = listOf("حلم الليلة", "تفسير الحلم", "مذكرة الأحلام", "الرموز", "الإعدادات")
-    private val purpose = "أكمل مهمتي السابقة من حيث توقفت حتى النتيجة دون إعادة من الصفر: اصنع تطبيق تفسير أحلام فخم. فهم احترافي من الاسم وحده — التطبيق: Somnia الشاشات: حلم الليلة، تفسير الحلم، مذكرة الأحلام، الرموز، الإعدادات الوظائف: كتابة الحلم وحفظه، تفسير بالرموز والمعاني، بحث في الأحلام السابقة، مفضلة محفوظة، حالات ف"
+    private val purpose = "اصنع تطبيق تفسير أحلام فخم. فهم احترافي من الاسم وحده — التطبيق: Somnia الشاشات: حلم الليلة، تفسير الحلم، مذكرة الأحلام، الرموز، الإعدادات الوظائف: كتابة الحلم وحفظه، تفسير بالرموز والمعاني، بحث في الأحلام السابقة، مفضلة محفوظة، حالات فارغة مصممة قالب جاهز مفتوح المصدر أولاً يُعدَّل بهويتنا العربية "
     private var screen = 0
     private var category = "الكل"
     private var query = ""
@@ -42,7 +42,7 @@ class MainActivity : Activity() {
             setPadding(20, 14, 20, 22)
             background = CrowDesign.card() }
         root.addView(bottomBar)
-        setContentView(root)
+        setContentView(CrowNav.wrap(this, root))
         seedIfFirstRun()
         render()
     }
