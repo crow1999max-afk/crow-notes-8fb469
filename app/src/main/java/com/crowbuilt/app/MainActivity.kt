@@ -18,7 +18,7 @@ class MainActivity : Activity() {
     private lateinit var content: LinearLayout
     private lateinit var bottomBar: LinearLayout
     private val screens = listOf("حلم الليلة", "تفسير الحلم", "مذكرة الأحلام", "الرموز", "الإعدادات")
-    private val purpose = "اصنع تطبيق تفسير أحلام فخم. فهم احترافي من الاسم وحده — التطبيق: Somnia الشاشات: حلم الليلة، تفسير الحلم، مذكرة الأحلام، الرموز، الإعدادات الوظائف: كتابة الحلم وحفظه، تفسير بالرموز والمعاني، بحث في الأحلام السابقة، مفضلة محفوظة، حالات فارغة مصممة قالب جاهز مفتوح المصدر أولاً يُعدَّل بهويتنا العربية "
+    private val purpose = "أكمل مهمتي السابقة من حيث توقفت دون إعادة من الصفر: بناء تطبيق «Somnia»: اصنع تطبيق تفسير أحلام فخم. فهم احترافي من الاسم وحده — التطبيق: Somnia الشاشات: حلم الليلة، تفسير الحلم، مذكرة الأحلام، الرموز، الإعدادات الوظائف: كتابة الحلم وحفظه، تفسير بالرموز والمعاني، بحث في الأحلام السابقة، مفضلة محفوظة"
     private var screen = 0
     private var category = "الكل"
     private var query = ""
@@ -146,7 +146,7 @@ class MainActivity : Activity() {
         hero.addView(ImageView(this).apply {
             setImageDrawable(CrowDesign.iconDrawable("spark", 110))
             layoutParams = LinearLayout.LayoutParams(110, 110) })
-        hero.addView(label("Somnia", 32f,
+        hero.addView(label("Velora Studio", 32f,
             CrowDesign.text, true))
         hero.addView(label(screens[screen] + " • تجربة فخمة " +
             "سريعة، بحث وتصنيفات وبطاقات احترافية",
@@ -200,138 +200,153 @@ class MainActivity : Activity() {
             setHintTextColor(CrowDesign.dim)
             background = CrowDesign.input()
             typeface = CrowDesign.arabicFont
-            setPadding(28, 24, 28, 24) }
+            setPadding(28, 22, 28, 22) }
         val value = EditText(this).apply {
             hint = when {
-                isMaps() -> "الإحداثيات أو الوصف…"
-                isDreams() -> "وصف الحلم أو التفسير…"
-                else -> "القيمة" }
+                isStore() -> "السعر"
+                isMaps() -> "مسافة المسار بالكيلومتر اختيارية"
+                isDreams() -> "معنى أو ملاحظة اختيارية"
+                else -> "قيمة رقمية اختيارية" }
             setTextColor(CrowDesign.text)
             setHintTextColor(CrowDesign.dim)
             background = CrowDesign.input()
             typeface = CrowDesign.arabicFont
-            setPadding(28, 24, 28, 24) }
-        val catInput = EditText(this).apply {
-            hint = "التصنيف"; setTextColor(CrowDesign.text)
-            setHintTextColor(CrowDesign.dim)
-            background = CrowDesign.input()
-            typeface = CrowDesign.arabicFont
-            setPadding(28, 24, 28, 24) }
-        val addBtn = Button(this).apply {
-            text = "إضافة"; textSize = 17f
+            setPadding(28, 22, 28, 22) }
+        content.addView(title); content.addView(value)
+        content.addView(Button(this).apply {
+            text = "إضافة وحفظ"; textSize = 18f
             typeface = CrowDesign.arabicFontBold
             setTextColor(CrowDesign.text)
-            background = CrowDesign.primary()
+            background = CrowDesign.primary(); minHeight = 140
             setOnClickListener {
                 val t = title.text.toString().trim()
-                if (t.isEmpty()) { Toast.makeText(this@MainActivity,
-                    "العنوان مطلوب", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
-                val v = value.text.toString().trim()
-                val c = catInput.text.toString().trim().ifEmpty { "عام" }
-                val item = "$t|$v|$c|0|"
-                save(load() + item)
-                title.text.clear(); value.text.clear()
-                catInput.text.clear(); render()
-                Toast.makeText(this@MainActivity,
-                    "تمت الإضافة", Toast.LENGTH_SHORT).show() } }
-        val form = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, 16, 0, 16) }
-        form.addView(title)
-        form.addView(value, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = 12 })
-        form.addView(catInput, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = 12 })
-        form.addView(addBtn, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = 16 })
-        content.addView(form); animateIn(form, 2)
-        // Items list
-        val filtered = all.filter { item ->
-            val p = parts(item)
-            val matchCat = category == "الكل" || p[2] == category
-            val matchQuery = query.isEmpty() ||
-                p[0].contains(query, true) ||
-                p[1].contains(query, true)
-            matchCat && matchQuery }
-        if (filtered.isEmpty()) {
+                if (t.isNotEmpty()) {
+                    save(load() + t + "|" +
+                        value.text.toString().trim() + "|" +
+                        (if (category == "الكل") "عام"
+                            else category) + "|0|")
+                    Toast.makeText(this@MainActivity,
+                        "انحفظ ✓", Toast.LENGTH_SHORT).show()
+                    render() } } })
+        // Stats + states
+        val shown = all.filter {
+            (category == "الكل" || parts(it)[2] == category) &&
+                AppLogic.matches(query, parts(it)[0]) }
+        val total = AppLogic.total(all.mapNotNull {
+            parts(it)[1].toDoubleOrNull() })
+        content.addView(label("العناصر: " + all.size +
+            " • المجموع: " + total + " • " + favLabel() + ": " +
+            all.count { parts(it)[3] == "1" },
+            17f, CrowDesign.success, true))
+        if (shown.isEmpty()) {
             val empty = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                setPadding(0, 60, 0, 60) }
-            empty.addView(ImageView(this).apply {
-                setImageDrawable(CrowDesign.iconDrawable("image", 80))
-                layoutParams = LinearLayout.LayoutParams(80, 80) })
-            empty.addView(label("لا توجد عناصر هنا بعد",
-                18f, CrowDesign.dim, true))
-            content.addView(empty); animateIn(empty, 3)
-        } else {
-            filtered.forEachIndexed { index, item ->
+                background = CrowDesign.card()
+                setPadding(40, 60, 40, 60)
+                gravity = Gravity.CENTER }
+            empty.addView(label("✦", 40f, CrowDesign.gold, true)
+                .apply { gravity = Gravity.CENTER })
+            empty.addView(label(
+                if (all.isEmpty()) "لا عناصر بعد — أضف أول عنصر"
+                else "لا نتائج مطابقة — جرّب بحثاً أو تصنيفاً آخر",
+                17f, CrowDesign.text, true)
+                .apply { gravity = Gravity.CENTER })
+            content.addView(empty); animateIn(empty, 2)
+        }
+        // Two-column luxury card grid
+        shown.chunked(2).forEachIndexed { rowIndex, pair ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL }
+            pair.forEach { item ->
                 val p = parts(item)
                 val card = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     background = CrowDesign.card()
-                    setPadding(24, 20, 24, 20) }
-                card.addView(label(p[0], 18f, CrowDesign.text, true))
-                if (p[1].isNotEmpty()) card.addView(
-                    label(p[1], 14f, CrowDesign.dim))
-                val row = LinearLayout(this).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    setPadding(0, 8, 0, 0) }
-                row.addView(Button(this).apply {
-                    text = if (p[3] == "1") "★ مفضل" else "☆ تفضيل"
-                    textSize = 13f
-                    typeface = CrowDesign.arabicFont
-                    setTextColor(CrowDesign.gold)
-                    background = CrowDesign.chip(false)
-                    setOnClickListener {
-                        val newFav = if (p[3] == "1") "0" else "1"
-                        val updated = all.toMutableList()
-                        updated[all.indexOf(item)] =
-                            "${p[0]}|${p[1]}|${p[2]}|$newFav|${p[4]}"
-                        save(updated); render() } })
-                row.addView(Button(this).apply {
-                    text = "حذف"; textSize = 13f
-                    typeface = CrowDesign.arabicFont
-                    setTextColor(CrowDesign.accent)
-                    background = CrowDesign.chip(false)
-                    setOnClickListener {
-                        AlertDialog.Builder(this@MainActivity)
-                            .setTitle("تأكيد الحذف")
-                            .setMessage("هل تريد حذف هذا العنصر؟")
-                            .setPositiveButton("نعم") { _, _ ->
-                                save(all - item); render() }
-                            .setNegativeButton("لا", null)
-                            .show() } })
-                card.addView(row)
-                content.addView(card, LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-                        bottomMargin = 16 })
-                animateIn(card, 4 + index) }
+                    setPadding(18, 18, 18, 18)
+                    layoutParams = LinearLayout.LayoutParams(0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                        .apply { setMargins(8, 8, 8, 8) }
+                    setOnClickListener { detail(item) } }
+                val art = ImageView(this).apply {
+                    setImageDrawable(CrowDesign.iconDrawable(
+                        if (isStore()) "cart" else "star", 120))
+                    scaleType = ImageView.ScaleType.CENTER
+                    background = CrowDesign.art(p[0].hashCode())
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, 220) }
+                card.addView(art)
+                card.addView(label(p[0], 18f,
+                    CrowDesign.text, true))
+                card.addView(label(p[2] +
+                    if (p[4].isNotBlank()) " • ★ " + p[4] else "",
+                    14f, CrowDesign.gold))
+                if (p[1].isNotBlank())
+                    card.addView(label(
+                        if (isStore()) "$" + p[1] else p[1],
+                        19f, CrowDesign.success, true))
+                card.addView(Button(this).apply {
+                    text = if (p[3] == "1")
+                        "✓ في " + favLabel()
+                        else "أضف إلى " + favLabel()
+                    textSize = 15f
+                    typeface = CrowDesign.arabicFontBold
+                    setTextColor(CrowDesign.text)
+                    background = if (p[3] == "1")
+                        CrowDesign.primary()
+                        else CrowDesign.ghost()
+                    setOnClickListener { toggleFav(item) } })
+                row.addView(card); animateIn(card, rowIndex + 2)
+            }
+            if (pair.size == 1) row.addView(View(this),
+                LinearLayout.LayoutParams(0, 1, 1f))
+            content.addView(row)
         }
-        // Bottom bar
+        renderBottom()
+    }
+
+    private fun toggleFav(item: String) {
+        val p = parts(item).toMutableList()
+        p[3] = if (p[3] == "1") "0" else "1"
+        save(load().map { if (it == item) p.joinToString("|")
+            else it })
+        render()
+    }
+
+    private fun detail(item: String) {
+        val p = parts(item)
+        AlertDialog.Builder(this)
+            .setTitle(p[0])
+            .setMessage("التصنيف: " + p[2] +
+                (if (p[1].isNotBlank())
+                    "\nالقيمة: " + p[1] else "") +
+                (if (p[4].isNotBlank())
+                    "\nالتقييم: ★ " + p[4] else ""))
+            .setPositiveButton(
+                if (p[3] == "1") "إزالة من " + favLabel()
+                else "أضف إلى " + favLabel()) { _, _ ->
+                toggleFav(item) }
+            .setNegativeButton("حذف") { _, _ ->
+                save(load().filter { it != item }); render() }
+            .setNeutralButton("إغلاق", null)
+            .show()
+    }
+
+    private fun renderBottom() {
         bottomBar.removeAllViews()
-        val icons = listOf("home", "search", "heart", "star", "settings")
-        screens.forEachIndexed { i, name ->
-            val btn = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                setPadding(8, 4, 8, 4)
-                setOnClickListener { screen = i; render() } }
-            btn.addView(ImageView(this).apply {
-                setImageDrawable(CrowDesign.iconDrawable(
-                    icons.getOrElse(i) { "spark" }, 32))
-                layoutParams = LinearLayout.LayoutParams(32, 32) })
-            btn.addView(label(name, 11f,
-                if (i == screen) CrowDesign.gold else CrowDesign.dim,
-                i == screen))
-            bottomBar.addView(btn, LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)) }
+        screens.forEachIndexed { i, label ->
+            bottomBar.addView(Button(this).apply {
+                text = label; textSize = 15f
+                typeface = CrowDesign.arabicFontBold
+                setTextColor(CrowDesign.text)
+                background = CrowDesign.chip(i == screen)
+                setCompoundDrawablesWithIntrinsicBounds(
+                    CrowDesign.iconDrawable(
+                        listOf("home", "chart", "heart",
+                            "spark").getOrElse(i) { "spark" }),
+                    null, null, null)
+                layoutParams = LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                setOnClickListener {
+                    screen = i; category = "الكل"; render() } }) }
     }
 }
